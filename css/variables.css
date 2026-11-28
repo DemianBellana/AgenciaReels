@@ -1,0 +1,89 @@
+/* ==========================================================================
+   CENIT Studio — Design Tokens & Custom Properties
+   ========================================================================== */
+
+:root {
+  /* Dark palette (Cinema Obsidian) */
+  --color-bg-dark: #09090b;
+  --color-surface-dark: #111114;
+  --color-surface-dark-elevated: #17171b;
+  --color-border-dark: rgba(255, 255, 255, 0.09);
+  --color-border-dark-strong: rgba(255, 255, 255, 0.2);
+
+  /* Light palette (Editorial Stone) */
+  --color-bg-light: #f4f3ef;
+  --color-surface-light: #ffffff;
+  --color-border-light: rgba(12, 12, 15, 0.1);
+  --color-border-light-strong: rgba(12, 12, 15, 0.24);
+
+  /* Typography inks */
+  --color-text-light: #f5f4f0;
+  --color-text-light-muted: #a1a1aa;
+  --color-text-light-subtle: #71717a;
+
+  --color-text-dark: #0c0c0f;
+  --color-text-dark-muted: #52525b;
+  --color-text-dark-subtle: #71717a;
+
+  /* Brand & semantic accents */
+  --color-accent: #c8a878;
+  --color-accent-hover: #d8bb8e;
+  --color-accent-soft: rgba(200, 168, 120, 0.14);
+
+  --color-whatsapp: #1c8c54;
+  --color-whatsapp-hover: #21a162;
+
+  --color-success: #2ea86f;
+  --color-error: #e05a5a;
+  --color-error-bg: rgba(224, 90, 90, 0.08);
+
+  /* Typography families */
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Fluid type scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.25rem, 1.8vw, 1.5rem);
+  --text-2xl: clamp(1.75rem, 3vw, 2.5rem);
+  --text-3xl: clamp(2.15rem, 4.2vw, 3.5rem);
+  --text-hero: clamp(2.5rem, 6.4vw, 5.5rem);
+
+  /* Spacing scale */
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: clamp(4.5rem, 9vw, 8.5rem);
+
+  /* Layout metrics */
+  --container-max: 1320px;
+  --container-gutter: clamp(1.25rem, 4vw, 3rem);
+  --header-height: 82px;
+
+  /* Radii */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-btn: 12px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 200ms;
+  --duration-base: 420ms;
+  --duration-slow: 750ms;
+
+  /* Layering */
+  --z-base: 1;
+  --z-overlay: 10;
+  --z-header: 40;
+  --z-drawer: 60;
+  --z-modal: 90;
+}
