@@ -195,18 +195,19 @@
       const video = item.querySelector("video");
       const playBtn = item.querySelector("[data-action='play']");
       const muteBtn = item.querySelector("[data-action='mute']");
-      const expandBtn = item.querySelector("[data-action='lightbox']");
+      const expandBtns = item.querySelectorAll("[data-action='lightbox']");
 
-      if (expandBtn) {
-        expandBtn.addEventListener("click", function (event) {
+      expandBtns.forEach(function (btn) {
+        btn.addEventListener("click", function (event) {
           event.stopPropagation();
           openLightbox(item);
         });
-      }
+      });
 
       if (!video) {
         if (stage) {
-          stage.addEventListener("click", function () {
+          stage.addEventListener("click", function (event) {
+            if (event.target.closest("a[href]")) return;
             openLightbox(item);
           });
         }
@@ -258,8 +259,14 @@
           event.stopPropagation();
           hydrateVideo(video);
           video.muted = !video.muted;
-          muteBtn.textContent = video.muted ? "Audio off" : "Audio on";
+          const hasIcon = Boolean(muteBtn.querySelector("svg"));
+          if (!hasIcon) {
+            muteBtn.textContent = video.muted ? "Audio off" : "Audio on";
+          }
+          muteBtn.classList.toggle("is-unmuted", !video.muted);
           muteBtn.setAttribute("aria-pressed", String(!video.muted));
+          muteBtn.setAttribute("aria-label", video.muted ? "Activar audio" : "Silenciar audio");
+          muteBtn.setAttribute("title", video.muted ? "Audio off" : "Audio on");
           if (video.paused) {
             pauseAllVideos(video);
             item.dataset.manualPlay = "true";
@@ -269,6 +276,341 @@
         });
       }
     });
+
+    // Mobile 1-per-view Portfolio Carousel (synced with filters, videos & lightbox)
+    const track = document.querySelector("[data-portfolio-track]");
+    const carousel = track ? track.closest(".portfolio-carousel") : null;
+    const prevBtn = document.querySelector("[data-portfolio-prev]");
+    const nextBtn = document.querySelector("[data-portfolio-next]");
+    const navWrap = document.querySelector("[data-portfolio-nav]");
+    const dotsContainer = document.querySelector("[data-portfolio-dots]");
+    const carouselCounter = document.querySelector("[data-portfolio-carousel-counter]");
+
+    const MOBILE_BP = 680;
+    const AUTOPLAY_MS = 5000;
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let activeSlide = 0;
+    let portfolioRaf = null;
+    let portfolioTimer = null;
+    let portfolioInView = true;
+    let portfolioUserPaused = false;
+    let portfolioDraggedDist = 0;
+
+    function isPortfolioCarousel() {
+      return window.innerWidth < MOBILE_BP;
+    }
+
+    function getVisibleWorks() {
+      return Array.from(workItems).filter(function (item) {
+        return !item.classList.contains("is-hidden");
+      });
+    }
+
+    function isAnyPortfolioVideoPlaying() {
+      return Array.from(workItems).some(function (item) {
+        return item.classList.contains("is-playing");
+      });
+    }
+
+    function isLightboxOpen() {
+      return Boolean(lightbox && lightbox.classList.contains("is-open"));
+    }
+
+    function stopPortfolioAutoplay() {
+      if (portfolioTimer) {
+        window.clearInterval(portfolioTimer);
+        portfolioTimer = null;
+      }
+    }
+
+    function startPortfolioAutoplay() {
+      stopPortfolioAutoplay();
+      const visible = getVisibleWorks();
+      if (
+        prefersReducedMotion ||
+        !isPortfolioCarousel() ||
+        visible.length <= 1 ||
+        !portfolioInView ||
+        portfolioUserPaused ||
+        isAnyPortfolioVideoPlaying() ||
+        isLightboxOpen() ||
+        document.hidden
+      ) {
+        return;
+      }
+      portfolioTimer = window.setInterval(function () {
+        if (
+          !isPortfolioCarousel() ||
+          isAnyPortfolioVideoPlaying() ||
+          isLightboxOpen() ||
+          document.hidden
+        ) {
+          return;
+        }
+        scrollToWorkSlide(activeSlide + 1);
+      }, AUTOPLAY_MS);
+    }
+
+    function syncPortfolioControls(index) {
+      const visible = getVisibleWorks();
+      const total = visible.length;
+      const showControls = total > 1;
+
+      if (prevBtn) prevBtn.classList.toggle("is-hidden", !showControls);
+      if (nextBtn) nextBtn.classList.toggle("is-hidden", !showControls);
+      if (navWrap) navWrap.classList.toggle("is-hidden", !showControls);
+
+      if (!total) return;
+      activeSlide = ((index % total) + total) % total;
+
+      if (dotsContainer) {
+        const dotBtns = dotsContainer.querySelectorAll(".portfolio-dot");
+        dotBtns.forEach(function (dot, i) {
+          const active = i === activeSlide;
+          dot.classList.toggle("is-active", active);
+          dot.setAttribute("aria-current", String(active));
+        });
+      }
+
+      if (carouselCounter) {
+        carouselCounter.textContent =
+          String(activeSlide + 1).padStart(2, "0") +
+          " / " +
+          String(total).padStart(2, "0");
+      }
+
+      const activeItem = visible[activeSlide];
+      if (activeItem) {
+        const lazyVid = activeItem.querySelector("video[data-lazy-video]");
+        if (lazyVid) hydrateVideo(lazyVid);
+      }
+    }
+
+    function getClosestWorkSlide() {
+      if (!track) return 0;
+      const visible = getVisibleWorks();
+      if (!visible.length) return 0;
+      const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2;
+      let closest = 0;
+      let minDist = Infinity;
+
+      visible.forEach(function (item, idx) {
+        const rect = item.getBoundingClientRect();
+        const itemCenter = rect.left + rect.width / 2;
+        const dist = Math.abs(itemCenter - trackCenter);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = idx;
+        }
+      });
+
+      return closest;
+    }
+
+    function scrollToWorkSlide(index, instant) {
+      if (!track) return;
+      const visible = getVisibleWorks();
+      if (!visible.length) return;
+      const targetIndex = ((index % visible.length) + visible.length) % visible.length;
+      const targetItem = visible[targetIndex];
+      if (!targetItem) return;
+
+      pauseAllVideos(null);
+      track.scrollTo({
+        left: targetItem.offsetLeft,
+        behavior: instant ? "auto" : "smooth",
+      });
+      syncPortfolioControls(targetIndex);
+    }
+
+    function rebuildPortfolioDots() {
+      if (!dotsContainer) return;
+      const visible = getVisibleWorks();
+      dotsContainer.innerHTML = "";
+
+      visible.forEach(function (item, idx) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "portfolio-dot" + (idx === 0 ? " is-active" : "");
+        btn.setAttribute("aria-label", "Ver trabajo " + (idx + 1) + ": " + (item.getAttribute("data-title") || ""));
+        btn.setAttribute("aria-current", String(idx === 0));
+        btn.addEventListener("click", function () {
+          scrollToWorkSlide(idx);
+          startPortfolioAutoplay();
+        });
+        dotsContainer.appendChild(btn);
+      });
+
+      syncPortfolioControls(0);
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        scrollToWorkSlide(activeSlide - 1);
+        startPortfolioAutoplay();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        scrollToWorkSlide(activeSlide + 1);
+        startPortfolioAutoplay();
+      });
+    }
+
+    if (track) {
+      const pauseTarget = carousel || track;
+
+      pauseTarget.addEventListener("mouseenter", function () {
+        portfolioUserPaused = true;
+        stopPortfolioAutoplay();
+      });
+
+      pauseTarget.addEventListener("mouseleave", function () {
+        portfolioUserPaused = false;
+        startPortfolioAutoplay();
+      });
+
+      // Touch swipe left <-> right
+      let pTouchStartX = 0;
+      let pTouchStartY = 0;
+      let pTouchDeltaX = 0;
+
+      track.addEventListener(
+        "touchstart",
+        function (event) {
+          if (!isPortfolioCarousel() || !event.touches.length) return;
+          portfolioUserPaused = true;
+          stopPortfolioAutoplay();
+          pTouchStartX = event.touches[0].clientX;
+          pTouchStartY = event.touches[0].clientY;
+          pTouchDeltaX = 0;
+        },
+        { passive: true }
+      );
+
+      track.addEventListener(
+        "touchmove",
+        function (event) {
+          if (!isPortfolioCarousel() || !event.touches.length) return;
+          const dx = event.touches[0].clientX - pTouchStartX;
+          const dy = event.touches[0].clientY - pTouchStartY;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            pTouchDeltaX = dx;
+          }
+        },
+        { passive: true }
+      );
+
+      track.addEventListener(
+        "touchend",
+        function () {
+          if (!isPortfolioCarousel()) return;
+          if (Math.abs(pTouchDeltaX) >= 45) {
+            scrollToWorkSlide(pTouchDeltaX < 0 ? activeSlide + 1 : activeSlide - 1);
+          } else {
+            syncPortfolioControls(getClosestWorkSlide());
+          }
+          pTouchDeltaX = 0;
+          portfolioUserPaused = false;
+          startPortfolioAutoplay();
+        },
+        { passive: true }
+      );
+
+      // Mouse drag support in narrow mobile viewports / DevTools
+      let pMouseDown = false;
+      let pDragStartX = 0;
+      let pDragStartScroll = 0;
+
+      track.addEventListener("mousedown", function (event) {
+        if (!isPortfolioCarousel() || event.button !== 0) return;
+        pMouseDown = true;
+        portfolioUserPaused = true;
+        stopPortfolioAutoplay();
+        pDragStartX = event.pageX;
+        pDragStartScroll = track.scrollLeft;
+        portfolioDraggedDist = 0;
+        track.classList.add("is-dragging");
+      });
+
+      window.addEventListener("mousemove", function (event) {
+        if (!pMouseDown) return;
+        const walk = event.pageX - pDragStartX;
+        portfolioDraggedDist = Math.abs(walk);
+        track.scrollLeft = pDragStartScroll - walk;
+      });
+
+      window.addEventListener("mouseup", function (event) {
+        if (!pMouseDown) return;
+        pMouseDown = false;
+        track.classList.remove("is-dragging");
+        const delta = event.pageX - pDragStartX;
+        if (Math.abs(delta) >= 45) {
+          scrollToWorkSlide(delta < 0 ? activeSlide + 1 : activeSlide - 1);
+        } else {
+          scrollToWorkSlide(getClosestWorkSlide());
+        }
+        portfolioUserPaused = false;
+        startPortfolioAutoplay();
+      });
+
+      track.addEventListener(
+        "click",
+        function (event) {
+          if (portfolioDraggedDist > 8) {
+            event.preventDefault();
+            event.stopPropagation();
+            portfolioDraggedDist = 0;
+          }
+        },
+        true
+      );
+
+      track.addEventListener(
+        "scroll",
+        function () {
+          if (!isPortfolioCarousel() || portfolioRaf) return;
+          portfolioRaf = window.requestAnimationFrame(function () {
+            portfolioRaf = null;
+            syncPortfolioControls(getClosestWorkSlide());
+          });
+        },
+        { passive: true }
+      );
+
+      if ("IntersectionObserver" in window) {
+        const pVisObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              portfolioInView = entry.isIntersecting;
+              if (portfolioInView) {
+                startPortfolioAutoplay();
+              } else {
+                stopPortfolioAutoplay();
+              }
+            });
+          },
+          { threshold: 0.2 }
+        );
+        pVisObserver.observe(pauseTarget);
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          stopPortfolioAutoplay();
+        } else {
+          startPortfolioAutoplay();
+        }
+      });
+
+      window.addEventListener("resize", function () {
+        syncPortfolioControls(getClosestWorkSlide());
+        startPortfolioAutoplay();
+      });
+    }
 
     // Category filter interaction
     function applyFilter(category) {
@@ -295,6 +637,12 @@
         const padded = String(visibleCount).padStart(2, "0");
         countLabel.textContent = padded + (visibleCount === 1 ? " pieza" : " piezas");
       }
+
+      rebuildPortfolioDots();
+      if (isPortfolioCarousel()) {
+        scrollToWorkSlide(0, true);
+      }
+      startPortfolioAutoplay();
     }
 
     filterButtons.forEach(function (button) {
@@ -308,6 +656,9 @@
         applyFilter(category);
       });
     });
+
+    rebuildPortfolioDots();
+    startPortfolioAutoplay();
   }
 
   function initServicesCarousel() {
@@ -584,8 +935,41 @@
     startAutoplay();
   }
 
+  function initPortfolioBgVideo() {
+    const bgVideo = document.querySelector("[data-portfolio-bg-video]");
+    if (!bgVideo) return;
+
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    bgVideo.muted = true;
+    bgVideo.playsInline = true;
+
+    if ("IntersectionObserver" in window) {
+      const bgObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              hydrateVideo(bgVideo);
+              safePlay(bgVideo);
+            } else {
+              bgVideo.pause();
+            }
+          });
+        },
+        { rootMargin: "200px 0px", threshold: 0.01 }
+      );
+      bgObserver.observe(bgVideo);
+    } else {
+      hydrateVideo(bgVideo);
+      safePlay(bgVideo);
+    }
+  }
+
   app.initMedia = function () {
     initHeroVideo();
+    initPortfolioBgVideo();
     initServicesCarousel();
     initPortfolioMedia();
   };

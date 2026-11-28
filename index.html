@@ -406,7 +406,25 @@
     <!-- ==================================================================
          3. PORTFOLIO (Dark Cinema Masonry Gallery with Video Players)
          ================================================================== -->
-    <section id="portfolio" class="section section--dark" aria-labelledby="portfolio-heading">
+    <section id="portfolio" class="section section--dark portfolio" aria-labelledby="portfolio-heading">
+      <div class="portfolio__bg" aria-hidden="true">
+        <video
+          class="portfolio__bg-video"
+          data-portfolio-bg-video
+          data-lazy-video
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="none"
+          poster="https://images.unsplash.com/photo-1506092375312-27276f44a612?auto=format&fit=crop&w=1800&q=82"
+        >
+          <source data-src="https://assets.mixkit.co/videos/56/56-720.mp4" type="video/mp4">
+          <source data-src="https://assets.mixkit.co/videos/41526/41526-720.mp4" type="video/mp4">
+        </video>
+        <div class="portfolio__bg-scrim"></div>
+      </div>
+
       <div class="container">
         <header class="section-header section-header--split reveal">
           <div>
@@ -432,7 +450,19 @@
           <span class="portfolio-count" data-portfolio-count>08 piezas</span>
         </div>
 
-        <div class="portfolio-masonry">
+        <div class="portfolio-carousel">
+          <button type="button" class="portfolio-arrow portfolio-arrow--prev" data-portfolio-prev aria-label="Trabajo anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+          </button>
+
+          <!--
+            From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/strong-donkey-70
+            MIT License, Copyright (c) KSAplay (Kenny)
+            Adapted for CENIT portfolio cards
+          -->
+          <div class="portfolio-masonry" data-portfolio-track>
           <!-- 1. Vertical Reel (Instagram / TikTok) -->
           <article class="work-item reveal" data-work-item data-category="reels" data-media-type="video"
             data-title="Origen Tostadores" data-subtitle="Reel 9:16 · Gastronomía y cafetería de especialidad">
@@ -441,11 +471,29 @@
                 poster="https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=900&q=82">
                 <source data-src="https://assets.mixkit.co/videos/43343/43343-720.mp4" type="video/mp4">
               </video>
+              <div class="work-card__filter" aria-hidden="true"></div>
 
               <div class="work-item__overlay">
-                <div class="work-item__top">
-                  <span class="work-badge work-badge--format">Reel 9:16</span>
-                  <span class="work-badge">Video</span>
+                <div class="work-card__info">
+                  <div class="work-card__left">
+                    <div class="work-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="2" width="12" height="20" rx="2"></rect>
+                        <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"></polygon>
+                      </svg>
+                    </div>
+                    <p>Reel</p>
+                  </div>
+                  <div class="work-card__right">
+                    <div class="work-card__location">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+                      </svg>
+                      <span>Cafetería</span>
+                    </div>
+                    <p>Instagram &amp; TikTok</p>
+                    <p class="work-card__metric">9:16</p>
+                  </div>
                 </div>
 
                 <div class="work-item__controls">
@@ -463,11 +511,21 @@
               </button>
             </div>
             <div class="work-item__caption">
-              <div>
-                <h3 class="work-item__title">Origen Tostadores</h3>
-                <p class="work-item__client">Campaña vertical para Instagram Reels</p>
+              <div class="work-card__forecast">
+                <div class="work-card__row work-card__row--primary">
+                  <h3 class="work-item__title">Origen Tostadores</h3>
+                  <span class="work-item__year">2026</span>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <p class="work-item__client">Campaña vertical para Instagram Reels</p>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <span>Formato vertical</span>
+                  <span>Video · 9:16</span>
+                </div>
               </div>
-              <span class="work-item__year">2026</span>
             </div>
           </article>
 
@@ -480,11 +538,30 @@
                 <source data-src="https://assets.mixkit.co/videos/56/56-720.mp4" type="video/mp4">
                 <source data-src="https://assets.mixkit.co/videos/41526/41526-720.mp4" type="video/mp4">
               </video>
+              <div class="work-card__filter" aria-hidden="true"></div>
 
               <div class="work-item__overlay">
-                <div class="work-item__top">
-                  <span class="work-badge work-badge--format">Drone 4K</span>
-                  <span class="work-badge">Aéreo</span>
+                <div class="work-card__info">
+                  <div class="work-card__left">
+                    <div class="work-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 8h6M16 8h6M5 8v3m14-3v3"></path>
+                        <rect x="8" y="10" width="8" height="4" rx="2"></rect>
+                        <circle cx="12" cy="16" r="1.5"></circle>
+                      </svg>
+                    </div>
+                    <p>Drone</p>
+                  </div>
+                  <div class="work-card__right">
+                    <div class="work-card__location">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+                      </svg>
+                      <span>Arquitectura</span>
+                    </div>
+                    <p>Toma aérea 4K</p>
+                    <p class="work-card__metric">4K</p>
+                  </div>
                 </div>
 
                 <div class="work-item__controls">
@@ -502,11 +579,21 @@
               </button>
             </div>
             <div class="work-item__caption">
-              <div>
-                <h3 class="work-item__title">Distrito Norte Residencias</h3>
-                <p class="work-item__client">Tomas aéreas de arquitectura y entorno</p>
+              <div class="work-card__forecast">
+                <div class="work-card__row work-card__row--primary">
+                  <h3 class="work-item__title">Distrito Norte Residencias</h3>
+                  <span class="work-item__year">2026</span>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <p class="work-item__client">Tomas aéreas de arquitectura y entorno</p>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <span>Drone Films</span>
+                  <span>Aéreo · 4K</span>
+                </div>
               </div>
-              <span class="work-item__year">2026</span>
             </div>
           </article>
 
@@ -519,11 +606,31 @@
                 data-full-src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=88"
                 alt="Fotografía arquitectónica de propiedad moderna con luz natural" width="900" height="1125"
                 loading="lazy" decoding="async">
+              <div class="work-card__filter" aria-hidden="true"></div>
+
               <div class="work-item__overlay">
-                <div class="work-item__top">
-                  <span class="work-badge work-badge--format">Fotografía</span>
-                  <span class="work-badge">Propiedades</span>
+                <div class="work-card__info">
+                  <div class="work-card__left">
+                    <div class="work-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                      </svg>
+                    </div>
+                    <p>Foto</p>
+                  </div>
+                  <div class="work-card__right">
+                    <div class="work-card__location">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+                      </svg>
+                      <span>Propiedades</span>
+                    </div>
+                    <p>Dirección visual</p>
+                    <p class="work-card__metric">4:5</p>
+                  </div>
                 </div>
+
                 <div class="work-item__controls">
                   <button type="button" class="video-chip" data-action="lightbox"
                     aria-label="Ampliar fotografía Casa Calma">Ampliar</button>
@@ -531,11 +638,21 @@
               </div>
             </div>
             <div class="work-item__caption">
-              <div>
-                <h3 class="work-item__title">Casa Calma Arquitectura</h3>
-                <p class="work-item__client">Cobertura fotográfica inmobiliaria</p>
+              <div class="work-card__forecast">
+                <div class="work-card__row work-card__row--primary">
+                  <h3 class="work-item__title">Casa Calma Arquitectura</h3>
+                  <span class="work-item__year">2026</span>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <p class="work-item__client">Cobertura fotográfica inmobiliaria</p>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <span>Fotografía</span>
+                  <span>Inmobiliaria · 4:5</span>
+                </div>
               </div>
-              <span class="work-item__year">2026</span>
             </div>
           </article>
 
@@ -547,11 +664,29 @@
                 poster="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=82">
                 <source data-src="https://assets.mixkit.co/videos/34421/34421-720.mp4" type="video/mp4">
               </video>
+              <div class="work-card__filter" aria-hidden="true"></div>
 
               <div class="work-item__overlay">
-                <div class="work-item__top">
-                  <span class="work-badge work-badge--format">Comercial</span>
-                  <span class="work-badge">Spot</span>
+                <div class="work-card__info">
+                  <div class="work-card__left">
+                    <div class="work-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                        <rect x="1" y="5" width="15" height="14" rx="2"></rect>
+                      </svg>
+                    </div>
+                    <p>Spot</p>
+                  </div>
+                  <div class="work-card__right">
+                    <div class="work-card__location">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+                      </svg>
+                      <span>Comercial</span>
+                    </div>
+                    <p>Lanzamiento de marca</p>
+                    <p class="work-card__metric">16:9</p>
+                  </div>
                 </div>
 
                 <div class="work-item__controls">
@@ -569,11 +704,21 @@
               </button>
             </div>
             <div class="work-item__caption">
-              <div>
-                <h3 class="work-item__title">Atelier Nómade</h3>
-                <p class="work-item__client">Video comercial para lanzamiento de marca</p>
+              <div class="work-card__forecast">
+                <div class="work-card__row work-card__row--primary">
+                  <h3 class="work-item__title">Atelier Nómade</h3>
+                  <span class="work-item__year">2025</span>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <p class="work-item__client">Video comercial para lanzamiento de marca</p>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <span>Producción comercial</span>
+                  <span>Spot · 16:9</span>
+                </div>
               </div>
-              <span class="work-item__year">2025</span>
             </div>
           </article>
 
@@ -585,11 +730,29 @@
                 poster="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=82">
                 <source data-src="https://assets.mixkit.co/videos/42999/42999-720.mp4" type="video/mp4">
               </video>
+              <div class="work-card__filter" aria-hidden="true"></div>
 
               <div class="work-item__overlay">
-                <div class="work-item__top">
-                  <span class="work-badge work-badge--format">Reel 9:16</span>
-                  <span class="work-badge">Estudio</span>
+                <div class="work-card__info">
+                  <div class="work-card__left">
+                    <div class="work-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="2" width="12" height="20" rx="2"></rect>
+                        <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"></polygon>
+                      </svg>
+                    </div>
+                    <p>Reel</p>
+                  </div>
+                  <div class="work-card__right">
+                    <div class="work-card__location">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+                      </svg>
+                      <span>Estudio</span>
+                    </div>
+                    <p>Pauta &amp; orgánico</p>
+                    <p class="work-card__metric">9:16</p>
+                  </div>
                 </div>
 
                 <div class="work-item__controls">
@@ -607,11 +770,21 @@
               </button>
             </div>
             <div class="work-item__caption">
-              <div>
-                <h3 class="work-item__title">Kova Indumentaria</h3>
-                <p class="work-item__client">Serie de Reels para pauta y orgánico</p>
+              <div class="work-card__forecast">
+                <div class="work-card__row work-card__row--primary">
+                  <h3 class="work-item__title">Kova Indumentaria</h3>
+                  <span class="work-item__year">2026</span>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <p class="work-item__client">Serie de Reels para pauta y orgánico</p>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <span>Formato vertical</span>
+                  <span>Estudio · 9:16</span>
+                </div>
               </div>
-              <span class="work-item__year">2026</span>
             </div>
           </article>
 
@@ -624,11 +797,31 @@
                 data-full-src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1800&q=88"
                 alt="Fotografía editorial de salón de restaurante con iluminación cálida" width="900" height="900"
                 loading="lazy" decoding="async">
+              <div class="work-card__filter" aria-hidden="true"></div>
+
               <div class="work-item__overlay">
-                <div class="work-item__top">
-                  <span class="work-badge work-badge--format">Fotografía</span>
-                  <span class="work-badge">Locales</span>
+                <div class="work-card__info">
+                  <div class="work-card__left">
+                    <div class="work-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                      </svg>
+                    </div>
+                    <p>Foto</p>
+                  </div>
+                  <div class="work-card__right">
+                    <div class="work-card__location">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+                      </svg>
+                      <span>Locales</span>
+                    </div>
+                    <p>Gastronomía &amp; salón</p>
+                    <p class="work-card__metric">1:1</p>
+                  </div>
                 </div>
+
                 <div class="work-item__controls">
                   <button type="button" class="video-chip" data-action="lightbox"
                     aria-label="Ampliar fotografía Brava Restó">Ampliar</button>
@@ -636,11 +829,21 @@
               </div>
             </div>
             <div class="work-item__caption">
-              <div>
-                <h3 class="work-item__title">Brava Restó &amp; Bar</h3>
-                <p class="work-item__client">Ambiente, carta y presencia digital</p>
+              <div class="work-card__forecast">
+                <div class="work-card__row work-card__row--primary">
+                  <h3 class="work-item__title">Brava Restó &amp; Bar</h3>
+                  <span class="work-item__year">2025</span>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <p class="work-item__client">Ambiente, carta y presencia digital</p>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <span>Fotografía</span>
+                  <span>Locales · 1:1</span>
+                </div>
               </div>
-              <span class="work-item__year">2025</span>
             </div>
           </article>
 
@@ -652,11 +855,30 @@
                 poster="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=82">
                 <source data-src="https://assets.mixkit.co/videos/41662/41662-720.mp4" type="video/mp4">
               </video>
+              <div class="work-card__filter" aria-hidden="true"></div>
 
               <div class="work-item__overlay">
-                <div class="work-item__top">
-                  <span class="work-badge work-badge--format">Drone 4K</span>
-                  <span class="work-badge">Hotelería</span>
+                <div class="work-card__info">
+                  <div class="work-card__left">
+                    <div class="work-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 8h6M16 8h6M5 8v3m14-3v3"></path>
+                        <rect x="8" y="10" width="8" height="4" rx="2"></rect>
+                        <circle cx="12" cy="16" r="1.5"></circle>
+                      </svg>
+                    </div>
+                    <p>Drone</p>
+                  </div>
+                  <div class="work-card__right">
+                    <div class="work-card__location">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+                      </svg>
+                      <span>Hotelería</span>
+                    </div>
+                    <p>Vuelo al atardecer</p>
+                    <p class="work-card__metric">4K</p>
+                  </div>
                 </div>
 
                 <div class="work-item__controls">
@@ -674,11 +896,21 @@
               </button>
             </div>
             <div class="work-item__caption">
-              <div>
-                <h3 class="work-item__title">Reserva Laguna Sur</h3>
-                <p class="work-item__client">Vuelo panorámico para complejo turístico</p>
+              <div class="work-card__forecast">
+                <div class="work-card__row work-card__row--primary">
+                  <h3 class="work-item__title">Reserva Laguna Sur</h3>
+                  <span class="work-item__year">2026</span>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <p class="work-item__client">Vuelo panorámico para complejo turístico</p>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <span>Drone Films</span>
+                  <span>Hotelería · 4K</span>
+                </div>
               </div>
-              <span class="work-item__year">2026</span>
             </div>
           </article>
 
@@ -691,11 +923,31 @@
                 data-full-src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1800&q=88"
                 alt="Fotografía comercial de café de especialidad para marca gastronómica" width="900" height="1125"
                 loading="lazy" decoding="async">
+              <div class="work-card__filter" aria-hidden="true"></div>
+
               <div class="work-item__overlay">
-                <div class="work-item__top">
-                  <span class="work-badge work-badge--format">Fotografía</span>
-                  <span class="work-badge">Producto</span>
+                <div class="work-card__info">
+                  <div class="work-card__left">
+                    <div class="work-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                      </svg>
+                    </div>
+                    <p>Foto</p>
+                  </div>
+                  <div class="work-card__right">
+                    <div class="work-card__location">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+                      </svg>
+                      <span>Producto</span>
+                    </div>
+                    <p>Marca &amp; ecommerce</p>
+                    <p class="work-card__metric">4:5</p>
+                  </div>
                 </div>
+
                 <div class="work-item__controls">
                   <button type="button" class="video-chip" data-action="lightbox"
                     aria-label="Ampliar fotografía Vértice Café">Ampliar</button>
@@ -703,13 +955,37 @@
               </div>
             </div>
             <div class="work-item__caption">
-              <div>
-                <h3 class="work-item__title">Vértice Café &amp; Marca</h3>
-                <p class="work-item__client">Banco visual para redes y ecommerce</p>
+              <div class="work-card__forecast">
+                <div class="work-card__row work-card__row--primary">
+                  <h3 class="work-item__title">Vértice Café &amp; Marca</h3>
+                  <span class="work-item__year">2025</span>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <p class="work-item__client">Banco visual para redes y ecommerce</p>
+                </div>
+                <div class="work-card__separator"></div>
+                <div class="work-card__row">
+                  <span>Fotografía</span>
+                  <span>Producto · 4:5</span>
+                </div>
               </div>
-              <span class="work-item__year">2025</span>
             </div>
           </article>
+          </div>
+
+          <button type="button" class="portfolio-arrow portfolio-arrow--next" data-portfolio-next aria-label="Trabajo siguiente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="portfolio-carousel-nav" data-portfolio-nav aria-label="Indicadores del carrusel de trabajos">
+          <div class="portfolio-carousel-status">
+            <div class="portfolio-dots" data-portfolio-dots role="tablist" aria-label="Seleccionar trabajo"></div>
+            <span class="portfolio-carousel-counter" data-portfolio-carousel-counter>01 / 08</span>
+          </div>
         </div>
       </div>
     </section>
