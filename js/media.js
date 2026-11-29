@@ -64,27 +64,6 @@
     const filterButtons = document.querySelectorAll("[data-filter]");
     const workItems = document.querySelectorAll("[data-work-item]");
     const countLabel = document.querySelector("[data-portfolio-count]");
-    const lazyVideos = document.querySelectorAll("video[data-lazy-video]");
-
-    // Lazy-load secondary portfolio videos near viewport
-    if ("IntersectionObserver" in window && lazyVideos.length) {
-      const lazyObserver = new IntersectionObserver(
-        function (entries, obs) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            hydrateVideo(entry.target);
-            obs.unobserve(entry.target);
-          });
-        },
-        { rootMargin: "260px 0px" }
-      );
-
-      lazyVideos.forEach(function (video) {
-        lazyObserver.observe(video);
-      });
-    } else {
-      lazyVideos.forEach(hydrateVideo);
-    }
 
     function pauseAllVideos(exceptVideo) {
       workItems.forEach(function (item) {
@@ -380,12 +359,6 @@
           " / " +
           String(total).padStart(2, "0");
       }
-
-      const activeItem = visible[activeSlide];
-      if (activeItem) {
-        const lazyVid = activeItem.querySelector("video[data-lazy-video]");
-        if (lazyVid) hydrateVideo(lazyVid);
-      }
     }
 
     function getClosestWorkSlide() {
@@ -607,21 +580,55 @@
       });
 
       window.addEventListener("resize", function () {
+        const nowMobile = isPortfolioCarousel();
+        if (nowMobile !== lastMobileMode) {
+          lastMobileMode = nowMobile;
+          applyFilter(activeCategory);
+          return;
+        }
         syncPortfolioControls(getClosestWorkSlide());
         startPortfolioAutoplay();
       });
     }
 
-    // Category filter interaction
-    function applyFilter(category) {
+    // Category filter & desktop "Ver todo" expand/collapse (1 per category on desktop, full horizontal carousel on mobile)
+    const moreWrap = document.querySelector("[data-portfolio-more]");
+    const toggleBtn = document.querySelector("[data-portfolio-toggle]");
+    const toggleLabel = document.querySelector("[data-portfolio-toggle-label]");
+    let activeCategory = "all";
+    let isExpanded = false;
+    let lastMobileMode = isPortfolioCarousel();
+
+    function applyFilter(category, options) {
+      const animateReveal = Boolean(options && options.animateReveal);
+      const mobileCarousel = isPortfolioCarousel();
+      const showAll = mobileCarousel || isExpanded;
+      const seenCategories = new Set();
       let visibleCount = 0;
+      let totalMatching = 0;
+      let collapsedCount = 0;
 
       workItems.forEach(function (item) {
-        const itemCategory = item.getAttribute("data-category");
-        const matches = category === "all" || itemCategory === category;
-        item.classList.toggle("is-hidden", !matches);
+        const itemCategory = item.getAttribute("data-category") || "";
+        const matchesCategory = category === "all" || itemCategory === category;
+        let shouldShow = false;
 
-        if (!matches) {
+        if (matchesCategory) {
+          totalMatching += 1;
+          if (!seenCategories.has(itemCategory)) {
+            seenCategories.add(itemCategory);
+            collapsedCount += 1;
+            shouldShow = true;
+          } else if (showAll) {
+            shouldShow = true;
+          }
+        }
+
+        const wasHidden = item.classList.contains("is-hidden");
+        item.classList.toggle("is-hidden", !shouldShow);
+        item.classList.remove("is-just-revealed");
+
+        if (!shouldShow) {
           const vid = item.querySelector("video");
           if (vid && !vid.paused) {
             vid.pause();
@@ -630,16 +637,36 @@
           }
         } else {
           visibleCount += 1;
+          item.classList.add("is-visible");
+          if (animateReveal && wasHidden) {
+            item.classList.add("is-just-revealed");
+          }
         }
       });
 
+      const hasMore = !mobileCarousel && totalMatching > collapsedCount;
+      if (moreWrap) {
+        moreWrap.classList.toggle("is-hidden", !hasMore);
+      }
+      if (toggleBtn) {
+        toggleBtn.setAttribute("aria-expanded", String(isExpanded));
+      }
+      if (toggleLabel) {
+        toggleLabel.textContent = isExpanded ? "Ver menos" : "Ver todo";
+      }
+
       if (countLabel) {
-        const padded = String(visibleCount).padStart(2, "0");
-        countLabel.textContent = padded + (visibleCount === 1 ? " pieza" : " piezas");
+        const paddedVisible = String(visibleCount).padStart(2, "0");
+        const paddedTotal = String(totalMatching).padStart(2, "0");
+        if (visibleCount < totalMatching) {
+          countLabel.textContent = paddedVisible + " de " + paddedTotal + " piezas";
+        } else {
+          countLabel.textContent = paddedVisible + (visibleCount === 1 ? " pieza" : " piezas");
+        }
       }
 
       rebuildPortfolioDots();
-      if (isPortfolioCarousel()) {
+      if (mobileCarousel) {
         scrollToWorkSlide(0, true);
       }
       startPortfolioAutoplay();
@@ -648,6 +675,8 @@
     filterButtons.forEach(function (button) {
       button.addEventListener("click", function () {
         const category = button.getAttribute("data-filter") || "all";
+        activeCategory = category;
+        isExpanded = false;
         filterButtons.forEach(function (btn) {
           const active = btn === button;
           btn.classList.toggle("is-active", active);
@@ -657,8 +686,28 @@
       });
     });
 
-    rebuildPortfolioDots();
-    startPortfolioAutoplay();
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", function () {
+        const collapsing = isExpanded;
+        const prevBtnTop = collapsing ? toggleBtn.getBoundingClientRect().top : 0;
+
+        isExpanded = !isExpanded;
+        applyFilter(activeCategory, { animateReveal: isExpanded });
+
+        if (collapsing) {
+          const newBtnTop = toggleBtn.getBoundingClientRect().top;
+          const deltaY = newBtnTop - prevBtnTop;
+          if (deltaY !== 0) {
+            window.scrollTo({
+              top: Math.max(0, window.scrollY + deltaY),
+              behavior: "auto",
+            });
+          }
+        }
+      });
+    }
+
+    applyFilter("all");
   }
 
   function initServicesCarousel() {
@@ -935,41 +984,8 @@
     startAutoplay();
   }
 
-  function initPortfolioBgVideo() {
-    const bgVideo = document.querySelector("[data-portfolio-bg-video]");
-    if (!bgVideo) return;
-
-    const prefersReducedMotion =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
-
-    bgVideo.muted = true;
-    bgVideo.playsInline = true;
-
-    if ("IntersectionObserver" in window) {
-      const bgObserver = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              hydrateVideo(bgVideo);
-              safePlay(bgVideo);
-            } else {
-              bgVideo.pause();
-            }
-          });
-        },
-        { rootMargin: "200px 0px", threshold: 0.01 }
-      );
-      bgObserver.observe(bgVideo);
-    } else {
-      hydrateVideo(bgVideo);
-      safePlay(bgVideo);
-    }
-  }
-
   app.initMedia = function () {
     initHeroVideo();
-    initPortfolioBgVideo();
     initServicesCarousel();
     initPortfolioMedia();
   };

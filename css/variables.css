@@ -3,6 +3,11 @@
    ========================================================================== */
 
 :root {
+  /* Selected Works (Portfolio) palette */
+  --color-bg: #DFDFE3;
+  --color-secondary: #EAE3D8;
+  --color-dark: #292929;
+
   /* Dark palette (Cinema Obsidian) */
   --color-bg-dark: #09090b;
   --color-surface-dark: #111114;
