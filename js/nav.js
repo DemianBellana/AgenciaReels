@@ -9,11 +9,11 @@
     const header = document.querySelector("[data-header]");
     const menuToggle = document.querySelector("[data-menu-toggle]");
     const drawer = document.querySelector("[data-mobile-drawer]");
-    const drawerLinks = drawer ? drawer.querySelectorAll("a[href^='#']") : [];
+    const drawerLinks = drawer ? drawer.querySelectorAll("a") : [];
     const navLinks = document.querySelectorAll(".nav-link[href^='#']");
     const serviceTriggers = document.querySelectorAll("[data-select-service]");
 
-    // Sticky transparent -> dark glass header on scroll
+    // Sticky white header compact state on scroll
     function syncHeaderState() {
       if (!header) return;
       header.classList.toggle("is-scrolled", window.scrollY > 36);
@@ -34,6 +34,9 @@
       menuToggle.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
       drawer.classList.toggle("is-open", isOpen);
       drawer.setAttribute("aria-hidden", String(!isOpen));
+      if (header) {
+        header.classList.toggle("is-menu-open", isOpen);
+      }
       document.body.classList.toggle("no-scroll", isOpen);
     }
 

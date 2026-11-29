@@ -243,6 +243,16 @@
   animation: none;
 }
 
+@keyframes footerLineGlide {
+  0% {
+    left: -30%;
+  }
+
+  100% {
+    left: 110%;
+  }
+}
+
 /* Respect user motion preferences */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -280,7 +290,8 @@
   .film-strip__header span:first-child::before,
   .service-card--polaroid .service-card__media::after,
   .social-card__heart,
-  .social-card__avatar::after {
+  .social-card__avatar::after,
+  .site-footer::before {
     transform: none;
     animation: none;
   }

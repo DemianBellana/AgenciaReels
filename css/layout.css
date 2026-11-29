@@ -265,7 +265,7 @@
 }
 
 /* ==========================================================================
-   Site Header & Transparent Navbar
+   Site Header & White Navbar
    ========================================================================== */
 
 .site-header {
@@ -280,15 +280,30 @@
   transition:
     background-color var(--duration-base) var(--ease-standard),
     border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
     backdrop-filter var(--duration-base) var(--ease-standard),
     height var(--duration-base) var(--ease-standard);
 }
 
 .site-header.is-scrolled {
   height: 70px;
-  background-color: rgba(9, 9, 11, 0.86);
-  border-bottom-color: var(--color-border-dark);
+  background-color: rgba(255, 255, 255, 0.96);
+  border-bottom-color: var(--color-border-light);
   backdrop-filter: blur(14px);
+  box-shadow: 0 10px 26px -20px rgba(12, 12, 15, 0.25);
+}
+
+.site-header.is-menu-open,
+.site-header.is-scrolled.is-menu-open {
+  z-index: calc(var(--z-drawer) + 2);
+  background-color: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.site-header.is-menu-open .brand {
+  color: var(--color-text-light);
 }
 
 .navbar {
@@ -309,6 +324,11 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-text-light);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.site-header.is-scrolled .brand {
+  color: var(--color-text-dark);
 }
 
 .nav-links {
@@ -320,8 +340,9 @@
 .nav-link {
   position: relative;
   font-size: var(--text-sm);
+  font-weight: 500;
   letter-spacing: 0.03em;
-  color: rgba(245, 244, 240, 0.82);
+  color: rgba(245, 244, 240, 0.85);
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
@@ -331,16 +352,29 @@
   left: 0;
   bottom: -6px;
   width: 100%;
-  height: 1px;
+  height: 1.5px;
   background-color: var(--color-accent);
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform var(--duration-fast) var(--ease-cinema);
+  transition: transform var(--duration-fast) var(--ease-cinema), background-color var(--duration-base);
 }
 
 .nav-link:hover,
 .nav-link.is-active {
   color: var(--color-text-light);
+}
+
+.site-header.is-scrolled .nav-link {
+  color: var(--color-text-dark-muted);
+}
+
+.site-header.is-scrolled .nav-link::after {
+  background-color: var(--color-text-dark);
+}
+
+.site-header.is-scrolled .nav-link:hover,
+.site-header.is-scrolled .nav-link.is-active {
+  color: var(--color-text-dark);
 }
 
 .nav-link:hover::after,
@@ -353,13 +387,6 @@
   display: none;
   align-items: center;
   gap: 1rem;
-}
-
-.nav-cta {
-  min-height: 40px;
-  padding: 0.55rem 1.25rem;
-  font-size: var(--text-sm);
-  border-radius: 10px;
 }
 
 @media (min-width: 900px) {
@@ -380,21 +407,32 @@
   gap: 6px;
   color: var(--color-text-light);
   z-index: calc(var(--z-drawer) + 1);
+  transition: color var(--duration-fast);
+}
+
+.site-header.is-scrolled .menu-toggle {
+  color: var(--color-text-dark);
+}
+
+.site-header.is-scrolled .menu-toggle[aria-expanded="true"],
+.menu-toggle[aria-expanded="true"] {
+  color: var(--color-text-light);
 }
 
 .menu-toggle__line {
   width: 24px;
-  height: 1.5px;
+  height: 2px;
+  border-radius: 2px;
   background-color: currentColor;
   transition: transform var(--duration-fast) var(--ease-cinema), opacity var(--duration-fast);
 }
 
 .menu-toggle[aria-expanded="true"] .menu-toggle__line:first-child {
-  transform: translateY(3.75px) rotate(45deg);
+  transform: translateY(4px) rotate(45deg);
 }
 
 .menu-toggle[aria-expanded="true"] .menu-toggle__line:last-child {
-  transform: translateY(-3.75px) rotate(-45deg);
+  transform: translateY(-4px) rotate(-45deg);
 }
 
 @media (min-width: 900px) {
@@ -462,10 +500,34 @@
    ========================================================================== */
 
 .site-footer {
-  background-color: #060608;
-  border-top: 1px solid var(--color-border-dark);
-  padding-block: 4rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1b1b22 0%, #14141a 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-block: 2.5rem;
   color: var(--color-text-light-muted);
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -30%;
+  width: 30%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.75) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: footerLineGlide 5.5s ease-in-out infinite;
+}
+
+.site-footer .container {
+  position: relative;
+  z-index: 1;
 }
 
 .footer-grid {
@@ -523,6 +585,62 @@
   color: var(--color-text-light-subtle);
 }
 
+.footer-bottom--minimal {
+  justify-content: center;
+  padding-top: 0;
+  text-align: center;
+}
+
+.footer-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(245, 244, 240, 0.78);
+}
+
+.footer-status__by {
+  color: rgba(245, 244, 240, 0.48);
+  font-weight: 400;
+}
+
+.footer-status__link {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.35;
+  color: #ffffff;
+  font-weight: 700;
+  vertical-align: bottom;
+}
+
+.footer-status__link-inner,
+.footer-status__link::after {
+  grid-area: 1 / 1;
+  transition: transform 320ms var(--ease-cinema);
+}
+
+.footer-status__link::after {
+  content: attr(data-text);
+  color: #3dd1e7;
+  transform: translateY(105%);
+}
+
+.footer-status__link:hover .footer-status__link-inner,
+.footer-status__link:focus-visible .footer-status__link-inner {
+  transform: translateY(-105%);
+}
+
+.footer-status__link:hover::after,
+.footer-status__link:focus-visible::after {
+  transform: translateY(0);
+}
+
 /* ==========================================================================
    Floating WhatsApp Button
    ========================================================================== */
@@ -530,7 +648,7 @@
 .whatsapp-float {
   position: fixed;
   right: clamp(1rem, 2.5vw, 1.75rem);
-  bottom: clamp(1rem, 2.5vw, 1.75rem);
+  bottom: clamp(2.5rem, 5vh, 3.5rem);
   z-index: 50;
   display: inline-flex;
   align-items: center;
@@ -615,6 +733,10 @@
 }
 
 @media (max-width: 640px) {
+  .whatsapp-float {
+    bottom: 4.5rem;
+  }
+
   .whatsapp-float__tooltip {
     display: none;
   }

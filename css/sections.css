@@ -1448,8 +1448,9 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background-color: rgba(6, 6, 8, 0.94);
-  backdrop-filter: blur(14px);
+  background-color: rgba(42, 46, 56, 0.72);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1465,14 +1466,23 @@
 }
 
 .lightbox__dialog {
-  width: min(100%, 1040px);
-  max-height: 92vh;
+  width: fit-content;
+  min-width: min(92vw, 320px);
+  max-width: min(94vw, 1140px);
+  max-height: 94vh;
   display: grid;
-  gap: 1rem;
+  gap: 0.9rem;
   position: relative;
+  padding: clamp(0.85rem, 2vw, 1.35rem);
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-md);
+  box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.35);
 }
 
 .lightbox__topbar {
+  width: 0;
+  min-width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1480,6 +1490,7 @@
 }
 
 .lightbox__meta {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
@@ -1487,7 +1498,8 @@
 
 .lightbox__title {
   font-size: 1.15rem;
-  color: var(--color-text-light);
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.2);
 }
 
 .lightbox__subtitle {
@@ -1495,39 +1507,83 @@
   font-size: var(--text-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .lightbox__close {
   width: 44px;
   height: 44px;
-  border: 1px solid var(--color-border-dark-strong);
-  color: var(--color-text-light);
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
   display: grid;
   place-items: center;
-  transition: background-color var(--duration-fast), color var(--duration-fast);
+  transition: background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
 }
 
 .lightbox__close:hover {
-  background-color: var(--color-text-light);
-  color: var(--color-bg-dark);
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #14141a;
 }
 
 .lightbox__stage {
-  background-color: #000000;
-  border: 1px solid var(--color-border-dark);
-  display: grid;
-  place-items: center;
-  max-height: 76vh;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
 }
 
 .lightbox__stage video,
 .lightbox__stage img {
-  max-height: 76vh;
+  display: block;
   width: auto;
-  max-width: 100%;
+  height: auto;
+  max-width: min(88vw, 1080px);
+  max-height: 80vh;
   object-fit: contain;
+}
+
+.lightbox[data-orientation="portrait"] .lightbox__stage video,
+.lightbox[data-orientation="portrait"] .lightbox__stage img {
+  height: min(80vh, 840px);
+  width: auto;
+  max-width: 88vw;
+}
+
+.lightbox[data-orientation="landscape"] .lightbox__stage video,
+.lightbox[data-orientation="landscape"] .lightbox__stage img {
+  width: min(88vw, 1080px);
+  height: auto;
+  max-height: 80vh;
+}
+
+@media (max-width: 640px) {
+  .lightbox {
+    padding: 0.75rem;
+  }
+
+  .lightbox__dialog {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .lightbox__stage video,
+  .lightbox__stage img,
+  .lightbox[data-orientation="portrait"] .lightbox__stage video,
+  .lightbox[data-orientation="portrait"] .lightbox__stage img,
+  .lightbox[data-orientation="landscape"] .lightbox__stage video,
+  .lightbox[data-orientation="landscape"] .lightbox__stage img {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: 78vh;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1582,6 +1638,14 @@
   gap: 1.5rem;
 }
 
+#contacto .eyebrow {
+  text-align: center;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(9, 9, 11, 0.65);
+}
+
 .contact__title {
   font-size: var(--text-3xl);
   color: var(--color-text-light);
@@ -1603,10 +1667,11 @@
   margin-top: 0.5rem;
   padding: 1.75rem;
   text-align: left;
-  background-color: rgba(14, 14, 18, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: var(--radius-xs);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   display: grid;
   gap: 1rem;
 }
@@ -1616,21 +1681,21 @@
   font-size: var(--text-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: #ffffff;
 }
 
 .contact__whatsapp-copy {
   font-size: 0.9375rem;
-  color: var(--color-text-light-muted);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .contact__direct-list {
   display: grid;
   gap: 0.75rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--color-border-dark);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
   font-size: var(--text-sm);
-  color: var(--color-text-light-muted);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .contact__direct-item {
@@ -1644,7 +1709,7 @@
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--color-text-light-subtle);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 /* Interactive Form Surface */

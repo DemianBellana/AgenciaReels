@@ -92,6 +92,7 @@
         activeVideo.load();
       }
       if (lightboxStage) lightboxStage.innerHTML = "";
+      lightbox.removeAttribute("data-orientation");
       lightbox.classList.remove("is-open");
       lightbox.setAttribute("aria-hidden", "true");
       document.body.classList.remove("no-scroll");
@@ -113,6 +114,13 @@
       if (lightboxSubtitle) lightboxSubtitle.textContent = subtitle;
       lightboxStage.innerHTML = "";
 
+      const sourceStage = item.querySelector("[data-work-stage]");
+      const isInitialPortrait =
+        sourceStage &&
+        (sourceStage.classList.contains("work-item__stage--reel") ||
+          sourceStage.classList.contains("work-item__stage--portrait"));
+      lightbox.setAttribute("data-orientation", isInitialPortrait ? "portrait" : "landscape");
+
       if (type === "video") {
         const sourceVideo = item.querySelector("video");
         const poster = sourceVideo ? sourceVideo.getAttribute("poster") || "" : "";
@@ -123,6 +131,14 @@
         player.autoplay = true;
         player.loop = true;
         player.playsInline = true;
+
+        player.addEventListener("loadedmetadata", function () {
+          if (!player.videoWidth || !player.videoHeight) return;
+          lightbox.setAttribute(
+            "data-orientation",
+            player.videoHeight > player.videoWidth ? "portrait" : "landscape"
+          );
+        });
 
         const sourceNodes = sourceVideo ? sourceVideo.querySelectorAll("source") : [];
         if (sourceNodes.length) {
@@ -144,6 +160,13 @@
       } else {
         const sourceImg = item.querySelector("img");
         const img = document.createElement("img");
+        img.addEventListener("load", function () {
+          if (!img.naturalWidth || !img.naturalHeight) return;
+          lightbox.setAttribute(
+            "data-orientation",
+            img.naturalHeight > img.naturalWidth ? "portrait" : "landscape"
+          );
+        });
         img.src = sourceImg ? sourceImg.getAttribute("data-full-src") || sourceImg.src : "";
         img.alt = sourceImg ? sourceImg.alt : title;
         lightboxStage.appendChild(img);
